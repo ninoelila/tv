@@ -37,10 +37,14 @@ When the TV browser shows a pointer, point at an episode and press OK.
 
 ## Add an episode
 
-1. Copy the finished `.mp4` from `project-family-animation/episodes/<episode>/` into `videos/`,
-   with a short name such as `13-nome-do-episodio.mp4`.
-2. Add one line to `EPISODES` near the top of the script in `index.html`, in the order it should play.
-3. Commit and push; the site updates a minute or two later.
+The episode studio does it by itself at the publish stage. By hand, from `project-family-animation/animation/`:
+
+```
+node scripts/tv-add.mjs --ep13redo --push
+```
+
+It copies the finished video into `videos/`, adds the episode to `EPISODES` in `index.html` in number order
+(or updates it), commits and pushes; the site updates a minute or two later.
 
 ## Limits
 
