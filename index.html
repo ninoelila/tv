@@ -5,120 +5,122 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Nino e Lila</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<!-- Written for TV browsers (Samsung "Internet", including older models): plain ES5 JavaScript and long-supported CSS only. -->
 <style>
-  :root { --peach: #FFE5D4; --cocoa: #5A3624; --cocoa-deep: #3E2416; --cream: #FFF3DC; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: "Baloo 2", system-ui, sans-serif; }
-  video { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: contain; background: #000; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: "Baloo 2", Arial, sans-serif; }
+  video { position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
 
-  /* The episode list floats over the video while it is paused or stopped; it hides while the video plays. */
-  #menu { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 4vh 5vw;
-    background: rgba(255, 229, 212, 0.94); color: var(--cocoa); transition: opacity 0.25s; }
-  body.playing #menu { opacity: 0; pointer-events: none; }
-  h1 { margin: 0 0 3vh; font-size: clamp(2.2rem, 5vw, 5rem); font-weight: 800; line-height: 1; text-shadow: 0 0.06em 0 var(--cocoa-deep); }
-  #note { display: none; background: var(--cream); border-radius: 12px; padding: 0.7em 1em; margin: 0 0 3vh; font-size: clamp(1rem, 1.4vw, 1.3rem); max-width: 60em; }
-  ol { list-style: none; margin: 0; padding: 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(260px, 22vw)), 1fr));
-    gap: 1.6vw; overflow-y: auto; }
-  button { width: 100%; height: 100%; text-align: left; font: inherit; font-weight: 700; font-size: clamp(1.1rem, 1.9vw, 2rem); line-height: 1.15;
-    color: var(--cocoa); background: var(--cream); border: 0; border-radius: 16px; padding: 0.8em 0.9em; cursor: pointer; }
-  button .n { display: block; font-size: 0.65em; opacity: 0.75; margin-bottom: 0.2em; }
-  button[aria-current="true"] { background: var(--cocoa); color: var(--cream); }
-  button:focus { outline: 6px solid var(--cocoa-deep); outline-offset: 5px; }
-  @media (prefers-reduced-motion: reduce) { #menu { transition: none; } }
+  /* The episode list covers the video while it is paused or stopped; it hides while the video plays. */
+  #menu { position: fixed; top: 0; left: 0; right: 0; bottom: 0; overflow-y: auto; padding: 6vh 5vw;
+    background: #FFE5D4; color: #5A3624; }
+  body.playing #menu { display: none; }
+  h1 { margin: 0 0 4vh; font-size: 5vw; font-weight: 800; line-height: 1; text-shadow: 0 0.06em 0 #3E2416; }
+  #note { display: none; background: #FFF3DC; border-radius: 12px; padding: 0.7em 1em; margin: 0 0 3vh; font-size: 1.4vw; }
+  ul { list-style: none; margin: 0 -1vw; padding: 0; display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+  li { width: 33.333%; padding: 1vw; }
+  button { display: block; width: 100%; min-height: 15vh; text-align: left; font-family: inherit; font-weight: 700; font-size: 2.2vw;
+    line-height: 1.15; color: #5A3624; background: #FFF3DC; border: 0.4vw solid #FFF3DC; border-radius: 16px; padding: 0.7em 0.9em; cursor: pointer; }
+  button span { display: block; font-size: 0.65em; opacity: 0.75; margin-bottom: 0.2em; }
+  button.current { background: #5A3624; border-color: #5A3624; color: #FFF3DC; }
+  button:focus, button:hover { border-color: #3E2416; outline: 0.35vw solid #3E2416; outline-offset: 0.3vw; }
+  @media (max-width: 900px) { h1 { font-size: 2.4rem; } #note { font-size: 1rem; } li { width: 100%; } button { font-size: 1.3rem; min-height: 0; } }
 </style>
 </head>
 <body>
 <video id="player" controls playsinline preload="metadata" x-webkit-airplay="allow"></video>
 <section id="menu">
   <h1>Nino e Lila</h1>
-  <p id="note">Este navegador não toca estes vídeos (formato HEVC). Abra no Chrome, Edge ou Safari, ou transmita para a TV.</p>
-  <ol id="list"></ol>
+  <p id="note">Esta TV ou navegador não tocou o vídeo (formato HEVC).</p>
+  <ul id="list"></ul>
 </section>
 <script>
   // To add an episode: put the mp4 in videos/ and add one line here.
-  const EPISODES = [
+  var EPISODES = [
     { n: 5,  title: 'Um dia de Sol na Praia', file: '05-um-dia-de-sol-na-praia.mp4' },
     { n: 7,  title: 'Passeio na Fazendinha',  file: '07-passeio-na-fazendinha.mp4' },
     { n: 8,  title: 'A Mini-Cozinha',         file: '08-a-mini-cozinha.mp4' },
     { n: 9,  title: 'A Torre do Dragão',      file: '09-a-torre-do-dragao.mp4' },
     { n: 10, title: 'O Castelo de Areia',     file: '10-o-castelo-de-areia.mp4' },
     { n: 11, title: 'O Café do Vovô',         file: '11-o-cafe-do-vovo.mp4' },
-    { n: 12, title: 'Aula de Jiu-Jitsu',      file: '12-aula-de-jiu-jitsu.mp4' },
+    { n: 12, title: 'Aula de Jiu-Jitsu',      file: '12-aula-de-jiu-jitsu.mp4' }
   ];
-  const video = document.getElementById('player'), list = document.getElementById('list');
-  let current = Math.min(Number(localStorage.getItem('nl-last')) || 0, EPISODES.length - 1);
+  var video = document.getElementById('player');
+  var list = document.getElementById('list');
+  var note = document.getElementById('note');
+  var current = 0, buttons = [];
+  try { current = Math.min(Number(localStorage.getItem('nl-last')) || 0, EPISODES.length - 1); } catch (e) {}
 
-  const note = () => { document.getElementById('note').style.display = 'block'; };
-  if (!video.canPlayType('video/mp4; codecs="hvc1.1.6.L120.90"') && !video.canPlayType('video/mp4; codecs="hvc1"')) note();
-
-  const buttons = EPISODES.map((ep, i) => {
-    const li = document.createElement('li'), b = document.createElement('button');
-    b.innerHTML = `<span class="n">Episódio ${ep.n}</span>${ep.title}`;
-    b.onclick = () => play(i);
-    li.append(b); list.append(li);
-    return b;
-  });
+  for (var i = 0; i < EPISODES.length; i++) (function (i) {
+    var li = document.createElement('li'), b = document.createElement('button');
+    b.innerHTML = '<span>Episódio ' + EPISODES[i].n + '</span>' + EPISODES[i].title;
+    b.onclick = function () { play(i); };
+    li.appendChild(b); list.appendChild(li);
+    buttons.push(b);
+  })(i);
 
   function load(i) {
     current = i;
-    const ep = EPISODES[i];
-    if (!video.src.endsWith(ep.file)) video.src = 'videos/' + ep.file;
-    document.title = `${ep.title} · Nino e Lila`;
-    buttons.forEach((b, j) => b.setAttribute('aria-current', j === i));
-    localStorage.setItem('nl-last', i);
-    if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: ep.title, artist: 'Nino e Lila' });
+    var file = 'videos/' + EPISODES[i].file;
+    if (video.getAttribute('src') !== file) video.setAttribute('src', file);
+    document.title = EPISODES[i].title + ' - Nino e Lila';
+    for (var j = 0; j < buttons.length; j++) buttons[j].className = j === i ? 'current' : '';
+    try { localStorage.setItem('nl-last', i); } catch (e) {}
   }
   function play(i) {
     load(i);
-    // Fill the whole screen (hides the browser's bars on a TV or computer); phones keep their own full-screen button.
-    if (!document.fullscreenElement && document.documentElement.requestFullscreen && matchMedia('(min-width: 900px)').matches)
-      document.documentElement.requestFullscreen().catch(() => {});
-    video.play().catch(() => {});
-  }
-  function showMenu() { video.pause(); buttons[current].focus({ preventScroll: false }); }
-
-  video.addEventListener('play', () => document.body.classList.add('playing'));
-  video.addEventListener('pause', () => { document.body.classList.remove('playing'); buttons[current].focus(); });
-  // When an episode ends, the next one starts.
-  video.addEventListener('ended', () => { if (current + 1 < EPISODES.length) play(current + 1); });
-  video.addEventListener('error', note);
-
-  // TV remote and keyboard. While watching: OK/space pauses (the list comes back), left/right jump 10 s,
-  // up/down or back opens the list. In the list: arrows move, OK plays.
-  document.addEventListener('keydown', (e) => {
-    const watching = document.body.classList.contains('playing');
-    const k = e.key;
-    if (k === 'MediaPlayPause' || k === 'MediaPlay' || k === 'MediaPause') { e.preventDefault(); video.paused ? play(current) : video.pause(); return; }
-    if (k === 'MediaTrackNext' && current + 1 < EPISODES.length) return play(current + 1);
-    if (k === 'MediaTrackPrevious' && current > 0) return play(current - 1);
-    if (watching) {
-      const back = ['Escape', 'Backspace', 'GoBack', 'BrowserBack'].includes(k) || e.keyCode === 461 || e.keyCode === 10009; // 461 LG, 10009 Samsung
-      if (k === 'ArrowLeft') video.currentTime = Math.max(0, video.currentTime - 10);
-      else if (k === 'ArrowRight') video.currentTime = Math.min(video.duration || 0, video.currentTime + 10);
-      else if (back || ['ArrowUp', 'ArrowDown', 'Enter', ' '].includes(k)) showMenu();
-      else return;
-      e.preventDefault();
-      return;
+    note.style.display = 'none';
+    // The TV's Back key goes back in the browser's history: this entry makes Back return to the list, not leave the page.
+    if (!history.state || !history.state.watching) history.pushState({ watching: true }, '');
+    var full = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+    if (full && window.innerWidth > 900 && !(document.fullscreenElement || document.webkitFullscreenElement)) {
+      var f = full.call(document.documentElement); if (f && f.catch) f.catch(function () {});
     }
-    if (k.startsWith('Arrow')) {
-      const i = buttons.indexOf(document.activeElement);
+    var p = video.play(); if (p && p.catch) p.catch(function () {});
+  }
+  function showList() {
+    video.pause();
+    document.body.className = '';
+    buttons[current].focus();
+  }
+
+  video.addEventListener('playing', function () { document.body.className = 'playing'; });
+  video.addEventListener('pause', function () { if (!video.ended) showList(); });
+  // When an episode ends, the next one starts; after the last one the list comes back.
+  video.addEventListener('ended', function () { if (current + 1 < EPISODES.length) play(current + 1); else showList(); });
+  video.addEventListener('error', function () { showList(); note.style.display = 'block'; });
+  window.addEventListener('popstate', function () { if (document.body.className === 'playing') showList(); });
+
+  // Remote keys. While watching: left/right jump 10 s, OK/up/down show the list. In the list: arrows move, OK plays.
+  document.addEventListener('keydown', function (e) {
+    var k = e.key || '', code = e.keyCode;
+    var left = k === 'ArrowLeft' || code === 37, up = k === 'ArrowUp' || code === 38;
+    var right = k === 'ArrowRight' || code === 39, down = k === 'ArrowDown' || code === 40;
+    var ok = k === 'Enter' || code === 13;
+    if (k === 'MediaPlayPause' || code === 10252 || code === 415 || code === 19) {   // Samsung play/pause keys
+      e.preventDefault(); if (video.paused) play(current); else showList(); return;
+    }
+    if (document.body.className === 'playing') {
+      if (left) video.currentTime = Math.max(0, video.currentTime - 10);
+      else if (right) video.currentTime = Math.min(video.duration || 0, video.currentTime + 10);
+      else if (ok || up || down) showList();
+      else return;
+      e.preventDefault(); return;
+    }
+    if (left || right || up || down) {
+      var at = -1;
+      for (var j = 0; j < buttons.length; j++) if (buttons[j] === document.activeElement) at = j;
       e.preventDefault();
-      if (i < 0) return buttons[current].focus();
-      const cols = getComputedStyle(list).gridTemplateColumns.split(' ').length;
-      const j = i + { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[k];
-      if (j >= 0 && j < buttons.length) buttons[j].focus();
+      if (at < 0) { buttons[current].focus(); return; }
+      var cols = Math.max(1, Math.round(list.offsetWidth / buttons[0].parentNode.offsetWidth));
+      var to = at + (left ? -1 : right ? 1 : up ? -cols : cols);
+      if (to >= 0 && to < buttons.length) buttons[to].focus();
     }
   });
-  if ('mediaSession' in navigator) {
-    navigator.mediaSession.setActionHandler('nexttrack', () => current + 1 < EPISODES.length && play(current + 1));
-    navigator.mediaSession.setActionHandler('previoustrack', () => current > 0 && play(current - 1));
-  }
 
   load(current);
-  buttons[current].focus({ preventScroll: true });
+  buttons[current].focus();
 </script>
 </body>
 </html>
