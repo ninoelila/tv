@@ -77,7 +77,8 @@
     if (full && window.innerWidth > 900 && !(document.fullscreenElement || document.webkitFullscreenElement)) {
       var f = full.call(document.documentElement); if (f && f.catch) f.catch(function () {});
     }
-    var p = video.play(); if (p && p.catch) p.catch(function () {});
+    // If the browser refuses to start by itself (autoplay rules), the list shows with this episode selected: one OK continues.
+    var p = video.play(); if (p && p.catch) p.catch(function (err) { if (err && err.name === 'NotAllowedError') showList(); });
   }
   function showList() {
     video.pause();
