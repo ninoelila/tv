@@ -1,6 +1,7 @@
 # Nino e Lila
 
-A simple page to watch the episodes: `index.html` plus the videos in `videos/`.
+A simple full-screen player for the episodes: `index.html` plus the videos in `videos/`.
+The video fills the screen; the episode list shows over it when paused (OK or up/down on the remote opens it).
 
 ## Publish on GitHub Pages
 
