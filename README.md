@@ -27,20 +27,20 @@ When the TV browser shows a pointer, point at an episode and press OK.
 
 | Episode | Title |
 |---|---|
-| 5 | Um dia de Sol na Praia |
-| 7 | Passeio na Fazendinha |
-| 8 | A Mini-Cozinha |
-| 9 | A Torre do Dragão |
-| 10 | O Castelo de Areia |
-| 11 | O Café do Vovô |
-| 12 | Aula de Jiu-Jitsu |
+| 1 | Um dia de Sol na Praia |
+| 2 | Passeio na Fazendinha |
+| 3 | A Mini-Cozinha |
+| 4 | A Torre do Dragão |
+| 5 | O Castelo de Areia |
+| 6 | O Café do Vovô |
+| 7 | Aula de Jiu-Jitsu |
 
 ## Add an episode
 
 The episode studio does it by itself at the publish stage. By hand, from `project-family-animation/animation/`:
 
 ```
-node scripts/tv-add.mjs --ep13redo --push
+node scripts/tv-add.mjs --ep5redo --push
 ```
 
 It copies the finished video into `videos/`, adds the episode to `EPISODES` in `index.html` in number order
