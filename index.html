@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Nino e Lila</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --peach: #FFE5D4; --cocoa: #5A3624; --cocoa-deep: #3E2416; --cream: #FFF3DC; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--peach); color: var(--cocoa); font-family: "Baloo 2", system-ui, sans-serif; }
+  main { max-width: 1800px; margin: 0 auto; padding: 2vh 3vw 4vh; }
+  @media (min-width: 1000px) { .watch { display: grid; grid-template-columns: 1fr minmax(280px, 24vw); gap: 2.5vw; align-items: start; }
+    ol { grid-template-columns: 1fr; max-height: 80vh; overflow-y: auto; padding: 8px; margin: -8px; } }
+  h1 { margin: 0 0 1.5vh; font-size: clamp(2rem, 4.5vw, 4rem); font-weight: 800; text-shadow: 0 0.06em 0 var(--cocoa-deep); }
+  video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 16px; display: block; }
+  #now { margin: 1.5vh 0 2.5vh; font-size: clamp(1.2rem, 2.2vw, 2rem); }
+  #note { display: none; background: var(--cream); border-radius: 12px; padding: 0.8em 1em; margin-bottom: 2vh; font-size: 1.1rem; }
+  ol { list-style: none; margin: 0; padding: 0; gap: 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  button { width: 100%; text-align: left; font: inherit; font-size: clamp(1.1rem, 1.6vw, 1.5rem); color: var(--cocoa);
+    background: var(--cream); border: 4px solid transparent; border-radius: 14px; padding: 0.7em 0.9em; cursor: pointer; }
+  button .n { display: block; font-size: 0.75em; opacity: 0.75; }
+  button[aria-current="true"] { background: var(--cocoa); color: var(--cream); }
+  button:focus { outline: 6px solid var(--cocoa-deep); outline-offset: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Nino e Lila</h1>
+  <p id="note">Este navegador não toca estes vídeos (formato HEVC). Abra no Chrome, Edge ou Safari, ou transmita para a TV.</p>
+  <div class="watch">
+  <div>
+  <video id="player" controls playsinline preload="metadata" x-webkit-airplay="allow"></video>
+  <p id="now"></p>
+  </div>
+  <ol id="list"></ol>
+  </div>
+</main>
+<script>
+  // To add an episode: put the mp4 in videos/ and add one line here.
+  const EPISODES = [
+    { n: 5,  title: 'Um dia de Sol na Praia', file: '05-um-dia-de-sol-na-praia.mp4' },
+    { n: 7,  title: 'Passeio na Fazendinha',  file: '07-passeio-na-fazendinha.mp4' },
+    { n: 8,  title: 'A Mini-Cozinha',         file: '08-a-mini-cozinha.mp4' },
+    { n: 9,  title: 'A Torre do Dragão',      file: '09-a-torre-do-dragao.mp4' },
+    { n: 10, title: 'O Castelo de Areia',     file: '10-o-castelo-de-areia.mp4' },
+    { n: 11, title: 'O Café do Vovô',         file: '11-o-cafe-do-vovo.mp4' },
+    { n: 12, title: 'Aula de Jiu-Jitsu',      file: '12-aula-de-jiu-jitsu.mp4' },
+  ];
+  const video = document.getElementById('player'), list = document.getElementById('list'), now = document.getElementById('now');
+  let current = Math.min(Number(localStorage.getItem('nl-last')) || 0, EPISODES.length - 1);
+
+  if (!video.canPlayType('video/mp4; codecs="hvc1.1.6.L120.90"') && !video.canPlayType('video/mp4; codecs="hvc1"'))
+    document.getElementById('note').style.display = 'block';
+
+  const buttons = EPISODES.map((ep, i) => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.innerHTML = `<span class="n">Episódio ${ep.n}</span>${ep.title}`;
+    b.onclick = () => play(i);
+    li.append(b); list.append(li);
+    return b;
+  });
+
+  function load(i) {
+    current = i;
+    const ep = EPISODES[i];
+    video.src = 'videos/' + ep.file;
+    now.textContent = `Episódio ${ep.n}: ${ep.title}`;
+    document.title = `${ep.title} · Nino e Lila`;
+    buttons.forEach((b, j) => b.setAttribute('aria-current', j === i));
+    localStorage.setItem('nl-last', i);
+    if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: ep.title, artist: 'Nino e Lila' });
+  }
+  function play(i) {
+    load(i);
+    video.play().catch(() => {});
+    if (video.requestFullscreen && matchMedia('(min-width: 900px)').matches) video.requestFullscreen().catch(() => {});
+  }
+
+  // When an episode ends, the next one starts.
+  video.addEventListener('ended', () => { if (current + 1 < EPISODES.length) play(current + 1); });
+  video.addEventListener('error', () => { document.getElementById('note').style.display = 'block'; });
+
+  // TV remotes: OK plays the focused episode; play/pause and next/previous keys work while watching.
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'MediaPlayPause' || (e.key === ' ' && document.activeElement === document.body)) { e.preventDefault(); video.paused ? video.play() : video.pause(); }
+    if (e.key === 'MediaTrackNext' && current + 1 < EPISODES.length) play(current + 1);
+    if (e.key === 'MediaTrackPrevious' && current > 0) play(current - 1);
+    if (['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.key) && !document.fullscreenElement) {
+      const i = buttons.indexOf(document.activeElement);
+      if (i < 0) { buttons[current].focus(); e.preventDefault(); return; }
+      const cols = getComputedStyle(list).gridTemplateColumns.split(' ').length;
+      const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[e.key];
+      const j = i + step;
+      if (j >= 0 && j < buttons.length) { buttons[j].focus(); e.preventDefault(); }
+    }
+  });
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.setActionHandler('nexttrack', () => current + 1 < EPISODES.length && play(current + 1));
+    navigator.mediaSession.setActionHandler('previoustrack', () => current > 0 && play(current - 1));
+  }
+
+  load(current);
+  buttons[current].focus({ preventScroll: true });
+</script>
+</body>
+</html>
