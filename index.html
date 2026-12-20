@@ -25,6 +25,11 @@
     line-height: 1.15; color: #5A3624; background: #FFF3DC; border: 0.4vw solid #FFF3DC; border-radius: 16px; padding: 0.7em 0.9em; cursor: pointer; }
   button span { display: block; font-size: 0.65em; opacity: 0.75; margin-bottom: 0.2em; }
   button.current { background: #5A3624; border-color: #5A3624; color: #FFF3DC; }
+  /* An episode with a thumbnail shows only the picture (the title stays for screen readers). */
+  button.pic { padding: 0; min-height: 0; overflow: hidden; background: #FFF3DC; line-height: 0; }
+  button.pic img { display: block; width: 100%; height: auto; }
+  button.pic .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  button.pic.current { border-color: #5A3624; }
   button:focus, button:hover { border-color: #3E2416; outline: 0.35vw solid #3E2416; outline-offset: 0.3vw; }
   @media (max-width: 900px) { h1 img { width: 85%; } #note { font-size: 1rem; } li { width: 100%; } button { font-size: 1.3rem; min-height: 0; } }
 </style>
@@ -39,7 +44,7 @@
 <script>
   // To add an episode: put the mp4 in videos/ and add one line here.
   var EPISODES = [
-    { n: 1,  title: 'Um dia de Sol na Praia', file: '01-um-dia-de-sol-na-praia.mp4' },
+    { n: 1,  title: 'Um dia de Sol na Praia', file: '01-um-dia-de-sol-na-praia.mp4', thumb: 'thumbs/01-um-dia-de-sol-na-praia.jpg' },
     { n: 2,  title: 'Passeio na Fazendinha',  file: '02-passeio-na-fazendinha.mp4' },
     { n: 3,  title: 'A Mini-Cozinha',         file: '03-a-mini-cozinha.mp4' },
     { n: 4,  title: 'A Torre do Dragão',      file: '04-a-torre-do-dragao.mp4' },
@@ -55,7 +60,10 @@
 
   for (var i = 0; i < EPISODES.length; i++) (function (i) {
     var li = document.createElement('li'), b = document.createElement('button');
-    b.innerHTML = '<span>Episódio ' + EPISODES[i].n + '</span>' + EPISODES[i].title;
+    if (EPISODES[i].thumb) {
+      b.className = 'pic';
+      b.innerHTML = '<img alt="" src="' + EPISODES[i].thumb + '"><span class="t">Episódio ' + EPISODES[i].n + ': ' + EPISODES[i].title + '</span>';
+    } else b.innerHTML = '<span>Episódio ' + EPISODES[i].n + '</span>' + EPISODES[i].title;
     b.onclick = function () { play(i); };
     li.appendChild(b); list.appendChild(li);
     buttons.push(b);
@@ -66,7 +74,7 @@
     var file = 'videos/' + EPISODES[i].file;
     if (video.getAttribute('src') !== file) video.setAttribute('src', file);
     document.title = EPISODES[i].title + ' - Nino e Lila';
-    for (var j = 0; j < buttons.length; j++) buttons[j].className = j === i ? 'current' : '';
+    for (var j = 0; j < buttons.length; j++) buttons[j].className = (EPISODES[j].thumb ? 'pic' : '') + (j === i ? ' current' : '');
     try { localStorage.setItem('nl-last', i); } catch (e) {}
   }
   function play(i) {
