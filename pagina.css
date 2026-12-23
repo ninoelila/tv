@@ -1,0 +1,16 @@
+/* The three plain pages: sobre/, privacidade/, termos/ */
+* { box-sizing: border-box; }
+body { margin: 0; padding: 32px 20px 56px; background: #FFE5D4; color: #5A3624; font: 18px/1.6 "Trebuchet MS", Verdana, Arial, sans-serif; }
+main { max-width: 720px; margin: 0 auto; background: #FFF3DC; border-radius: 20px; padding: 32px 36px; }
+.logo { display: block; width: 260px; max-width: 70%; height: auto; margin: 0 auto 24px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; }
+h2 { font-size: 21px; line-height: 1.3; margin: 32px 0 6px; }
+p, ul { margin: 0 0 12px; }
+ul { padding-left: 22px; }
+li { margin-bottom: 6px; }
+a { color: #8A3B2A; }
+a:focus-visible { outline: 3px solid #3E2416; outline-offset: 2px; }
+.data { font-size: 15px; margin-bottom: 20px; }
+footer { max-width: 720px; margin: 20px auto 0; text-align: center; font-size: 16px; }
+footer a { display: inline-block; margin: 0 10px; padding: 6px 0; }
+@media (max-width: 560px) { main { padding: 24px 20px; } }

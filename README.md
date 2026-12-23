@@ -46,6 +46,11 @@ node scripts/tv-add.mjs --ep5redo --push
 It copies the finished video into `videos/`, adds the episode to `EPISODES` in `index.html` in number order
 (or updates it), commits and pushes; the site updates a minute or two later.
 
+## Other pages
+
+`sobre/`, `privacidade/` and `termos/` (style in `pagina.css`): the home page, privacy policy and terms that Google asks
+for to let the episode studio publish on YouTube. The episode list does not link to them.
+
 ## Limits
 
 - The videos are HEVC (H.265), 1080p, about 7 minutes and 55–90 MB each. Samsung TVs play HEVC.
